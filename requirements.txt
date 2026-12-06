@@ -1,0 +1,8 @@
+fastapi==0.135.1
+uvicorn==0.41.0
+SQLAlchemy==2.0.48
+httpx==0.28.1
+defusedxml==0.7.1
+python-dotenv==1.2.2
+beautifulsoup4==4.14.3
+protego==0.6.0

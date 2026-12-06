@@ -1,0 +1,24 @@
+services:
+  hunter:
+    environment:
+      HUNTER_SECURE_COOKIES: "1"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    env_file: []
+    environment:
+      HUNTER_DOMAIN: "${HUNTER_DOMAIN:?Définissez HUNTER_DOMAIN dans .env}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      hunter:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+  caddy-config:

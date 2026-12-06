@@ -1,0 +1,29 @@
+services:
+  hunter:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      HUNTER_DATA: /data
+      HUNTER_FRONTEND: /app/web/dist
+      HUNTER_SOURCES: /app/sources.toml
+    volumes:
+      - hunter-data:/data
+      - ./sources.toml:/app/sources.toml:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  hunter-data:

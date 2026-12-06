@@ -1,0 +1,206 @@
+# Les sources publiques utilisent catalog_url. Les flux privés utilisent FEED_<ID>_URL.
+# Lire docs/sources.md avant de déclarer les garanties d'un flux (TVA, port, stock, vendeurs).
+
+[[source]]
+id = "pccomponentes"
+name = "PcComponentes"
+adapter = "awin"
+interval = 3600
+note = "La fiche publique a refusé la lecture par le bot (HTTP 403). Un flux autorisé reste possible."
+
+[[source]]
+id = "ldlc"
+name = "LDLC"
+adapter = "public"
+interval = 3600
+public_layout = "ldlc"
+catalog_url = "https://www.ldlc.com/informatique/pieces-informatique/memoire-pc/c4703/%2Bfv133-20073.html"
+catalog_page_template = "https://www.ldlc.com/informatique/pieces-informatique/memoire-pc/c4703/page{page}/%2Bfv133-20073.html"
+catalog_pages = 5
+product_limit = 16
+destination_fr = true
+vat_fr_included = true
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+note = "Fiches publiques. L’âge du cache est indiqué et le port dépend du panier."
+
+[[source]]
+id = "topachat"
+name = "Top Achat"
+adapter = "public"
+interval = 3600
+public_layout = "topachat"
+catalog_url = "https://www.topachat.com/pages/produits_cat_est_micro_puis_rubrique_est_wme_ddr5.html"
+catalog_page_template = "https://www.topachat.com/pages/produits_cat_est_micro_puis_rubrique_est_wme_ddr5_puis_page_est_{page}.html"
+catalog_pages = 4
+product_limit = 16
+destination_fr = true
+vat_fr_included = true
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+note = "Fiches publiques DDR5 de bureau. Frais de port selon panier."
+
+[[source]]
+id = "materielnet"
+name = "Materiel.net"
+adapter = "public"
+interval = 3600
+public_layout = "materielnet"
+catalog_url = "https://www.materiel.net/memoire/l442/%2Bfv133-20073/"
+catalog_page_template = "https://www.materiel.net/memoire/l442/%2Bfv133-20073/page{page}/"
+catalog_pages = 5
+product_limit = 16
+destination_fr = true
+vat_fr_included = true
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+note = "Prix directs du catalogue ou de la fiche. Le stock ancien reste à vérifier."
+
+[[source]]
+id = "rueducommerce"
+name = "Rue du Commerce"
+adapter = "public"
+interval = 3600
+public_layout = "rueducommerce"
+catalog_url = "https://www.rueducommerce.fr/r/70161/ram-pc/%2Bfv133-20073/"
+catalog_page_template = "https://www.rueducommerce.fr/r/70161/ram-pc/%2Bfv133-20073/p{page}/"
+catalog_pages = 6
+product_limit = 16
+destination_fr = true
+vat_fr_included = true
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+note = "Offre publique principale, vendeur tiers identifié. Frais de port selon vendeur."
+
+[[source]]
+id = "caseking"
+name = "Caseking"
+adapter = "public"
+interval = 3600
+public_layout = "caseking"
+catalog_url = "https://www.caseking.de/pc-komponenten/arbeitsspeicher/ddr5"
+catalog_page_template = "https://www.caseking.de/pc-komponenten/arbeitsspeicher/ddr5?page={page}"
+catalog_pages = 5
+product_limit = 16
+destination_fr = true
+vat_fr_included = false
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+shipping_url = "https://www.caseking.de/cp/versandkosten/cp_000014.html"
+note = "Prix public allemand. Livraison France disponible, TVA finale à confirmer au panier."
+
+[[source]]
+id = "amazon_fr"
+name = "Amazon France"
+note = "Accord spécifique et conditions applicables à l’historique et aux alertes nécessaires."
+
+[[source]]
+id = "amazon_de"
+name = "Amazon Allemagne"
+note = "Accord spécifique requis et devis de livraison France par offre nécessaire."
+
+[[source]]
+id = "amazon_es"
+name = "Amazon Espagne"
+note = "Accord spécifique requis et devis de livraison France par offre nécessaire."
+
+[[source]]
+id = "amazon_it"
+name = "Amazon Italie"
+note = "Accord spécifique requis et devis de livraison France par offre nécessaire."
+
+[[source]]
+id = "alternate"
+name = "Alternate"
+adapter = "public"
+interval = 3600
+public_layout = "alternate"
+catalog_url = "https://www.alternate.fr/Subtabber-WAVE/M%C3%A9moire-vive/DDR5-RAM"
+catalog_pages = 1
+product_limit = 16
+destination_fr = true
+vat_fr_included = true
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+shipping_url = "https://www.alternate.fr/AIDE/Options-de-commande"
+note = "Relevé des fiches publiques DDR5, sans compte partenaire. Les tarifs estimés sont signalés."
+
+
+[[source]]
+id = "cdiscount"
+name = "Cdiscount"
+adapter = "awin"
+interval = 3600
+note = "Programme Cdiscount FR Awin. L’API Octopia sert aux vendeurs. Confirmer flux et vendeurs tiers."
+
+[[source]]
+id = "grosbill"
+name = "Grosbill"
+adapter = "public"
+interval = 3600
+public_layout = "grosbill"
+catalog_url = "https://www.grosbill.com/memoire-pc-2/ddr5"
+catalog_pages = 4
+product_limit = 16
+destination_fr = true
+vat_fr_included = true
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+note = "Relevé des fiches publiques DDR5, sans compte partenaire. Les tarifs estimés sont signalés."
+
+
+[[source]]
+id = "cybertek"
+name = "Cybertek"
+adapter = "public"
+interval = 3600
+public_layout = "cybertek"
+catalog_url = "https://www.cybertek.fr/memoire-pc-2/ddr5"
+catalog_pages = 4
+product_limit = 16
+destination_fr = true
+vat_fr_included = true
+direct_sales = true
+stock_authoritative = true
+full_feed = false
+note = "Relevé des fiches publiques DDR5, sans compte partenaire. Les tarifs estimés sont signalés."
+
+
+[[source]]
+id = "proshop"
+name = "Proshop"
+note = "Le site allemand annonce une livraison limitée aux adresses allemandes."
+
+[[source]]
+id = "memorypc"
+name = "Memory PC"
+note = "Le flux annoncé couvre les PC complets. Vérifier l’existence d’un flux de kits vendus séparément."
+
+[[source]]
+id = "idealo"
+name = "idealo"
+note = "Comparaison manuelle et alertes idealo par produit. Les conditions publiques interdisent la collecte automatisée."
+compare_url = "https://www.idealo.fr/"
+
+[[source]]
+id = "pcpartpicker"
+name = "PCPartPicker France"
+note = "Comparaison manuelle. Accès automatisé à la version française non validé."
+compare_url = "https://fr.pcpartpicker.com/products/memory/"
+
+[[source]]
+id = "dealabs"
+name = "Dealabs"
+note = "Recherche DDR5 refusée par robots.txt. Les pages de communauté ne certifient pas le panier du marchand."
+
+[[source]]
+id = "geizhals"
+name = "Geizhals"
+note = "Les prix du comparateur ne suffisent pas à confirmer la livraison France de chaque revendeur."

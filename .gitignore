@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+*.sqlite3*

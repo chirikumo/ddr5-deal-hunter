@@ -1,11 +1,7 @@
-# DDR5 Deal Hunter pour Linux
+# Optional Qt viewer for Linux
 
-L’application ouvre le tableau de bord dans une fenêtre de bureau et utilise le bot déjà installé sur `127.0.0.1:8000`. La veille continue quand la fenêtre est fermée.
+The [standard installer](../README.md#install-on-your-computer) opens the local dashboard in your browser. This optional client places the same dashboard in a separate Qt window. Start the monitoring bot first. The viewer connects to `127.0.0.1:8000`, and closing it leaves the bot running.
 
-## Installation
+Install PySide6 with Qt WebEngine for your Python interpreter. On CachyOS or Arch, the relevant packages are `pyside6` and `qt6-webengine`. Run `python3 desktop/install.py` from a checkout or `python3 install.py` from the extracted Qt viewer archive. Open **DDR5 Deal Hunter** from the applications menu.
 
-Sur CachyOS, les dépendances système sont `pyside6` et `qt6-webengine`. Sur les autres distributions, utilisez un Python disposant de PySide6 et de Qt WebEngine.
-
-Extrayez l’archive, ouvrez un terminal dans le dossier extrait et lancez `python3 install.py`. L’installation se fait dans le compte courant. Ouvrez ensuite **DDR5 Deal Hunter** depuis le menu des applications et identifiez-vous avec le compte du tableau de bord.
-
-Les liens marchands s’ouvrent dans le navigateur par défaut. Les sauvegardes se téléchargent depuis **Administration**. Appuyez sur **F5** pour actualiser la fenêtre.
+On an account-free local installation, the dashboard opens directly. A shared installation uses the configured dashboard credentials. Retailer links open in your default browser. Download database backups through **Administration** and press **F5** to reload the viewer.

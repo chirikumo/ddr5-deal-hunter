@@ -1,4 +1,6 @@
+from contextlib import contextmanager
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 import sqlite3
 import time
@@ -160,6 +162,25 @@ class LoginSession(Base):
 
 
 SCHEMA_VERSION = 1
+
+
+@contextmanager
+def lock_database(data: Path):
+    with (data / ".instance.lock").open("a+b") as lockfile:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                lockfile.seek(0)
+                msvcrt.locking(lockfile.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lockfile, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError("Une autre instance utilise ce répertoire de données") from exc
+        # Closing the descriptor releases the lock, including on an exception.
+        yield
 
 
 def open_database(data: Path):

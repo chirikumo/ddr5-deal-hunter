@@ -16,15 +16,11 @@ if [ ! -f .venv/.requirements-ready ] || [ requirements.txt -nt .venv/.requireme
     touch .venv/.requirements-ready
 fi
 
-if [ ! -x web/node_modules/.bin/vite ] || [ ! -f web/node_modules/.dependencies-ready ] || +   [ web/package-lock.json -nt web/node_modules/.dependencies-ready ]; then
+if [ ! -x web/node_modules/.bin/vite ] || [ ! -f web/node_modules/.dependencies-ready ] || \
+   [ web/package-lock.json -nt web/node_modules/.dependencies-ready ]; then
     npm --prefix web ci --no-audit --no-fund
     touch web/node_modules/.dependencies-ready
 fi
 npm --prefix web run build
 
-export HUNTER_LOCAL_ACCESS=1 HUNTER_SECURE_COOKIES=0
-if [ -z "${HUNTER_DESKTOP_NOTIFICATIONS+x}" ] && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && +   command -v notify-send >/dev/null; then
-    export HUNTER_DESKTOP_NOTIFICATIONS=1
-fi
-exec .venv/bin/python -m uvicorn hunter.api:app --host 127.0.0.1 --port "${HUNTER_PORT:-8000}" \
-    --no-proxy-headers --workers 1 --no-server-header
+exec .venv/bin/python -m hunter.local "$@"

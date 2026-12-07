@@ -80,7 +80,6 @@ export interface Catalogue {
 }
 export interface WebOffersData {
   checked_at: number | null;
-  max_total: number | null;
   offers: {
     name: string; reference: string; merchant: string; seller: string | null; url: string;
     price: number; shipping: number; total: number;
@@ -121,7 +120,7 @@ export interface Source {
 export interface AdminData {
   sources: Source[]; preferences: Record<string, boolean | number>; smtp: boolean; busy: boolean; scheduler: boolean;
   desktop_notifications: boolean; offer_channel: DashboardData["offer_channel"];
-  resources: { peak_ram_mb: number; cpu_avg_pct: number; uptime_seconds: number };
+  resources: { peak_ram_mb: number | null; cpu_avg_pct: number; uptime_seconds: number };
   logs: { at: number; level: string; text: string }[];
 }
 export interface AlertRow {

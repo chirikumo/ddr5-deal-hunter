@@ -21,11 +21,10 @@ function WebOffersPanel() {
   return <section className="panel">
     <div className="panel-heading"><div className="section-title"><Search size={20} /><div>
       <h2>Offres de la veille Web</h2>
-      <p>{data?.checked_at ? "Dernière vérification · " + date(data.checked_at) : "Marketplaces et autres boutiques en ligne"}</p>
+      <p>{data?.checked_at ? "Dernière collecte du bot · " + date(data.checked_at) : "Prix et stock relevés par le bot local"}</p>
     </div></div></div>
     {error ? <Failure error={error} /> : !data ? <Loading /> : !data.offers.length ?
-      <Empty title={data.checked_at ? "Aucune offre récente" : "En attente du premier relevé Web"}
-        detail={data.max_total ? "Prix maximal de la veille · " + money(data.max_total) + " livré" : undefined} /> :
+      <Empty title={data.checked_at ? "Aucune offre récente avec port confirmé" : "En attente du premier relevé"} /> :
       <div className="table-scroll"><table><thead><tr><th>Kit DDR5</th><th>Marchand</th><th>Prix du kit</th><th>Port France</th><th>Total livré</th><th /></tr></thead>
         <tbody>{data.offers.map(offer => <tr key={JSON.stringify([offer.reference, offer.merchant, offer.seller])}>
           <td><strong>{offer.name}</strong><div className="subtle">{offer.reference} · 2 × 16 Go</div></td>

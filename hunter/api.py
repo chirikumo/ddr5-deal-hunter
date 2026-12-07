@@ -1,7 +1,6 @@
 from collections import defaultdict
 from contextlib import asynccontextmanager
 import asyncio
-import fcntl
 import hmac
 import logging
 import os
@@ -20,7 +19,7 @@ from sqlalchemy import delete, func, select
 from .alerts import live_offers
 from .analytics import daily_prices, history_stats, local_day, market_report, summary
 from .auth import COOKIE, TTL, LoginLimits, csrf, local_request, require_auth, session_key, valid_hash, verify
-from .db import Activity, DealDay, Favorite, Identity, LoginSession, Message, Product, Profile, SourceState, WatchState, WINDOWS, message_channel, now, open_database
+from .db import Activity, DealDay, Favorite, Identity, LoginSession, Message, Product, Profile, SourceState, WatchState, WINDOWS, lock_database, message_channel, now, open_database
 from .profiles import Criteria, Preferences, cas_ns, matches
 from .service import Service, boot, log, prefs_for, set_setting, usage
 from .settings import Settings, StrictModel
@@ -111,11 +110,7 @@ def create_app(settings=None):
             raise RuntimeError("SMTP_MODE doit être starttls ou ssl")
         os.umask(0o077)
         cfg.data.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with (cfg.data / ".instance.lock").open("a") as lockfile:
-            try:
-                fcntl.flock(lockfile, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError as exc:
-                raise RuntimeError("Une autre instance utilise ce répertoire de données") from exc
+        with lock_database(cfg.data):
             engine, session = open_database(cfg.data)
             app.state.cfg, app.state.session = cfg, session
             app.state.limiter = LoginLimits()
@@ -246,10 +241,8 @@ def create_app(settings=None):
 
     @api.get("/web-offers")
     def web_offers():
-        try:
-            return web_offers_view(app.state.cfg.data, now())
-        except (OSError, ValueError):
-            raise HTTPException(503, "Le dernier relevé de la veille Web est illisible")
+        with app.state.session() as db:
+            return web_offers_view(db, app.state.cfg.sources, now())
 
     @api.get("/catalog")
     def catalog(

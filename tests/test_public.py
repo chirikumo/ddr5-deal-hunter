@@ -52,6 +52,41 @@ def test_public_country_and_shipping_evidence():
     assert product_entry(fiche(), URL, ROW, None).total is None
 
 
+def test_instinct_gaming_uses_the_maker_reference_and_french_shipping():
+    url = "https://www.instinctgaming.gg/memoire-pc/CT2K16G48C40U5"
+    source = ROW.model_copy(update={"id": "instinctgaming", "public_layout": "instinctgaming",
+                                    "name": "Instinct Gaming", "catalog_url": "https://www.instinctgaming.gg/memoire-pc"})
+    body = fiche(title="Crucial DDR5-4800 32 Go (2 × 16 Go)", country="FR", seller="Instinct Gaming", form="")
+    body = body.replace(URL.encode(), url.encode())
+    details = b"<dl class='data-sheet'><dt>Type de m&eacute;moire</dt><dd>DDR5 UDIMM</dd><dt>R&eacute;f&eacute;rence Fabricant</dt><dd>CT2K16G48C40U5</dd></dl>"
+    offer = product_entry(body + details, url, source, None)
+    assert offer.external_id == offer.extra["mpn"] == "CT2K16G48C40U5"
+    assert offer.stock == "in_stock" and offer.total == 60990
+
+
+def test_fnac_checks_the_main_seller_and_shipping_quote():
+    url = "https://www.fnac.com/GSkill-DDR5/a120/w-4"
+    source = ROW.model_copy(update={"id": "fnac", "public_layout": "fnac", "name": "Fnac",
+                                    "catalog_url": "https://www.fnac.com/informatique/ram-ddr5-32gb/q"})
+    body = fiche(country="DE", seller="Marchand A").replace(URL.encode(), url.encode())
+    body = body.replace(b'"@type": "Product"', b'"@type": "Product", "url": "' + url.encode() + b'"')
+    seller = b'<div class="f-faMpSeller--priceBox"><a class="f-faMpSeller__name">Marchand A</a><span class="f-rating__average">4,7</span><span class="f-rating__labelNum">100</span></div>'
+    quote = b'<p class="f-buyBox-shipping"><span class="f-buyBox-delivery"><span class="f-deliveryInfo__price">gratuit</span></span><span data-automation-id="product-shipping-date">Livraison le 10/12</span></p>'
+    offer = product_entry(body + seller + quote, url, source, None)
+    assert offer.total == 60000 and offer.seller == "Marchand A" and offer.seller_score == 94
+    assert product_entry(body + seller, url, source, None).total is None
+    assert product_entry(body + seller.replace(b"Marchand A", b"Marchand B") + quote, url, source, None) is None
+    direct = body.replace(b"Marchand A", b"FNAC.COM").replace(b">DIMM<", b"><")
+    standard = b'''<dl class="f-productProperties__item"><dt>Format de la m&eacute;moire</dt><dd>DIMM</dd></dl>
+      <div class="f-buyBox-shipping">
+        <div class="f-deliveryInfo" data-shp-id="1"><span class="f-deliveryInfo__price">4,90 &euro;</span></div>
+        <span class="f-deliveryInfo__date">Le 10/12</span>
+        <div class="f-deliveryInfo" data-shp-id="71"><span class="f-deliveryInfo__price">Gratuit</span></div>
+      </div>'''
+    offer = product_entry(direct + standard, url, source, None)
+    assert offer.total == 60490 and offer.seller is None and offer.seller_score == 95
+
+
 @pytest.mark.parametrize("changes", [
     {"form": "SO-DIMM"}, {"form": "RDIMM"}, {"form": ""},
     {"title": "DDR5 32 Go (1 × 32 Go)"}, {"title": "DDR4 32 Go (2 × 16 Go)"},
@@ -123,14 +158,16 @@ def test_fresh_catalog_price_survives_old_product_cache(layout):
     host = f"https://{domain}"
     product = "/fiche/PB00742030.html" if layout == "ldlc" else "/produit/202605200069.html"
     next_product = "/fiche/PB00742031.html" if layout == "ldlc" else "/produit/202605200070.html"
+    third_product = "/fiche/PB00742032.html" if layout == "ldlc" else "/produit/202605200071.html"
     seller = "LDLC" if layout == "ldlc" else "Materiel.net"
     source = ROW.model_copy(update={"id": layout, "public_layout": layout,
-                                    "catalog_url": host + "/catalog-test", "product_limit": 1})
+                                    "catalog_url": host + "/catalog-test", "product_limit": 1, "interval": 1800})
     if layout == "ldlc":
         catalog = f'''
         <li class="pdt-item" data-offer-id="AR01"><h3><a href="{product}">DDR5 32 Go 2x16 Go</a></h3>
         <button class="add-to-cart" data-offer-id="AR01" data-is-marketplace="0"></button></li>
         <li class="pdt-item" data-offer-id="AR02"><h3><a href="{next_product}">DDR5 32 Go 2x16 Go</a></h3></li>
+        <li class="pdt-item"><h3><a href="{third_product}">DDR5 32 Go 2x16 Go</a></h3></li>
         <script>
         var pdtElements = document.querySelectorAll('[id*="pdt"][data-offer-id="AR01"]');
         pdtElements.forEach((card) => {{ card.querySelector('.price').outerHTML = '<div>519€<sup>95</sup></div>'; }});
@@ -144,9 +181,10 @@ def test_fresh_catalog_price_survives_old_product_cache(layout):
         <span class="o-product__price">519€<sup>95</sup></span></div>
         <div class="c-product-block" data-is-marketplace="1">
         <a class="c-product__link" href="{next_product}"><span class="c-product__title">DDR5 32 Go 2x16 Go</span></a>
-        <span class="o-product__price">449€<sup>95</sup></span></div>'''
+        <span class="o-product__price">449€<sup>95</sup></span></div>
+        <a class="c-product__link" href="{third_product}"><span class="c-product__title">DDR5 32 Go 2x16 Go</span></a>'''
 
-    async def run(catalog_age, cursor=0):
+    async def run(catalog_age, cursor=0, product_limit=1):
         async def route(req):
             if req.url.path == "/robots.txt":
                 return httpx.Response(200, text="User-agent: *\nAllow: /\n")
@@ -156,9 +194,9 @@ def test_fresh_catalog_price_survives_old_product_cache(layout):
             return httpx.Response(200, content=body, headers={"Content-Type": "text/html", "Age": "190000"})
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(route)) as client:
-            return await download_public(client, source, cursor)
+            return await download_public(client, source.model_copy(update={"product_limit": product_limit}), cursor)
 
-    batch = asyncio.run(run(1800))
+    batch = asyncio.run(run(2700))
     assert len(batch.entries) == 1
     entry, = batch.entries
     assert entry.price == 51995 and entry.stock == "unknown"
@@ -167,7 +205,11 @@ def test_fresh_catalog_price_survives_old_product_cache(layout):
         asyncio.run(run(7200))
     assert stale_catalog.value.next_cursor == 1
     with pytest.raises(PublicBatchUnavailable):
-        asyncio.run(run(1800, cursor=1))
+        asyncio.run(run(2700, cursor=1))
+
+    batch = asyncio.run(run(2700, cursor=1, product_limit=2))
+    assert batch.entries == [entry]
+    assert batch.inspected == 2 and batch.next_cursor == 2
 
 
 def test_caseking_uses_retailer_id_and_keeps_german_price_separate():

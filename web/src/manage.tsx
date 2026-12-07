@@ -226,7 +226,7 @@ export function Admin() {
     {data ? <>
       <div className="dashboard-grid">
         <section className="panel body-panel"><div className="section-title"><Radio size={20} /><h2>Ressources du processus</h2></div>
-          <dl className="system"><div><dt>Pic de RAM</dt><dd>{data.resources.peak_ram_mb} Mio</dd></div>
+          <dl className="system"><div><dt>Pic de RAM</dt><dd>{data.resources.peak_ram_mb == null ? "—" : `${data.resources.peak_ram_mb} Mio`}</dd></div>
             <div><dt>CPU moyen</dt><dd>{data.resources.cpu_avg_pct} %</dd></div>
             <div><dt>Temps actif</dt><dd>{Math.floor(data.resources.uptime_seconds / 60)} min</dd></div></dl></section>
         <section className="panel body-panel"><div className="section-title"><Database size={20} /><h2>Outils</h2></div>
@@ -239,7 +239,7 @@ export function Admin() {
           {!data.offer_channel && <p>Activez les notifications de bureau ou configurez le serveur SMTP dans le fichier .env.</p>}</section>
       </div>
       <section className="panel"><div className="panel-heading"><div>
-        <h2>Veille Web</h2><p>Recherche les offres publiques accessibles sur Amazon, Cdiscount et d’autres boutiques.</p>
+        <h2>Veille Web</h2><p>Le bot local relève les prix et les stocks des marchands actifs toutes les 30 minutes par défaut.</p>
         {webOffers?.checked_at && <p>Dernier relevé Web · {date(webOffers.checked_at)}</p>}
       </div><a className="text-link" href="#catalogue">Voir les offres Web <ArrowRight size={15} /></a></div></section>
       <section className="panel"><div className="panel-heading"><div>

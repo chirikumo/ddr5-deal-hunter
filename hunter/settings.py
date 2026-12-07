@@ -31,11 +31,13 @@ class Source(StrictModel):
     seller_scores: dict[str, int] = Field(default_factory=dict)
     note: str = ""
     compare_url: HttpUrl | None = None
-    public_layout: Literal["alternate", "cybertek", "grosbill", "ldlc", "materielnet", "topachat", "rueducommerce", "caseking"] | None = None
+    public_layout: Literal["alternate", "cybertek", "grosbill", "ldlc", "materielnet", "topachat",
+                           "rueducommerce", "caseking", "instinctgaming", "fnac", "microconcept"] | None = None
     catalog_url: str = ""
     shipping_url: str = ""
     catalog_pages: int = Field(default=1, ge=1, le=8)
     catalog_page_template: str = ""
+    catalog_additional_urls: list[str] = Field(default_factory=list, max_length=7)
     product_limit: int = Field(default=12, ge=1, le=16)
 
     @property

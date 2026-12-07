@@ -4,13 +4,17 @@ from datetime import datetime
 import hashlib
 import logging
 import random
-import resource
 import sqlite3
 import smtplib
 import subprocess
 from time import process_time
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
+
+try:
+    import resource
+except ImportError:
+    resource = None
 
 import httpx
 from sqlalchemy import delete, select
@@ -157,7 +161,10 @@ class Service:
                             if result.next_cursor is not None:
                                 set_setting(db, f"public-cursor:{source.id}", {"offset": result.next_cursor})
                             state.success_at = finished
-                            state.next_at = finished + state.interval + random.randint(10, 60)
+                            if source.adapter == "public":
+                                state.next_at = max(state.checked_at + state.interval, state.hold_until)
+                            else:
+                                state.next_at = finished + state.interval + random.randint(10, 60)
                             state.failures = 0
                             state.failure_since = None
                             dated_promo = any(entry.extra["promo_end"] for entry in result.entries or [])
@@ -310,6 +317,7 @@ class Service:
 
 def usage(started):
     elapsed = max(1, now() - started)
-    return {"peak_ram_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
+    peak_ram = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1) if resource else None
+    return {"peak_ram_mb": peak_ram,
             "cpu_avg_pct": round(process_time() / elapsed * 100, 1),
             "uptime_seconds": elapsed}

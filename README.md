@@ -4,16 +4,40 @@ DDR5 Deal Hunter monitors prices for new **desktop DDR5 kits with exactly two 16
 
 ## Install on your computer
 
-Download **DDR5-Deal-Hunter-Setup.zip** from [GitHub Releases](https://github.com/chirikumo/ddr5-deal-hunter/releases/latest) and extract it. The download is public. Install [Python 3.11 or later](https://www.python.org/downloads/) with `venv` and `pip` if you do not already have it. The installer downloads Python packages and installs the app for your current user.
+Download **DDR5-Deal-Hunter-Setup.zip** from [GitHub Releases](https://github.com/chirikumo/ddr5-deal-hunter/releases/latest) and extract it. The download is public. The Windows and regular Linux installers use [Python 3.11 or later](https://www.python.org/downloads/) with `venv` and `pip`. NixOS installs the app and its dependencies through Nix.
 
 | System | Installation | Launch |
 | --- | --- | --- |
 | Windows 10 or 11 | Double-click `install-windows.cmd`. | Open **DDR5 Deal Hunter** from the Start menu. |
+| Arch Linux and CachyOS | Install the prerequisites below and run `sh install-linux.sh`. | Open **DDR5 Deal Hunter** from the applications menu. |
+| NixOS | Run `nix-env --install --file ./default.nix` in the extracted folder as your regular user. | Run `ddr5-deal-hunter` or open **DDR5 Deal Hunter** from the applications menu. |
 | Linux | Open a terminal in the extracted folder and run `sh install-linux.sh`. | Open **DDR5 Deal Hunter** from the applications menu, or run `"${XDG_DATA_HOME:-$HOME/.local/share}/DDR5-Deal-Hunter/start-ddr5-deal-hunter"`. |
 
 The launcher starts the bot and opens [the local dashboard](http://127.0.0.1:8000/). The dashboard and its administration page open directly without a password. Keep the bot window open and the computer awake and connected while monitoring. You can close the browser. Closing the bot window stops collection.
 
-The Linux installer uses a POSIX shell and works with a supported Python runtime across distributions. It requires no systemd service. On Debian or Ubuntu, install `python3`, `python3-venv`, and `python3-pip` if needed. On Fedora, install `python3` and `python3-pip`. On Arch or CachyOS, install `python` and `python-pip`. On Alpine, install `python3`, `py3-pip`, and `py3-virtualenv` if needed. Package availability depends on your distribution release and CPU. The release includes the built dashboard. Building from a Git clone or the GitHub-generated source archive also requires [Node.js 24 and npm](https://nodejs.org/en/download).
+### Arch Linux and CachyOS
+
+Run the following commands from the extracted release folder. `libnotify` supplies the `notify-send` command for desktop alerts.
+
+```sh
+sudo pacman -Syu --needed python python-pip libnotify
+sh install-linux.sh
+```
+
+### NixOS
+
+Install into your user profile from the extracted release folder. Nix installs the runtime, the built dashboard and the desktop menu entry. The application stores its database outside the Nix store, in the same per-user data directory as the Linux installer.
+
+```sh
+nix-env --install --file ./default.nix
+ddr5-deal-hunter
+```
+
+If your user profile is managed by `nix profile`, use `nix --extra-experimental-features nix-command profile install --file ./default.nix`. To add the package declaratively to NixOS, use `environment.systemPackages = [ (import ./default.nix { inherit pkgs; }) ];` with the path to the downloaded package expression. The Nix expression uses Nixpkgs 26.11 by default and accepts a `pkgs` argument.
+
+### Other Linux distributions
+
+On Debian or Ubuntu, install `python3`, `python3-venv`, and `python3-pip` if needed. On Fedora, install `python3` and `python3-pip`. On Alpine, install `python3`, `py3-pip`, and `py3-virtualenv` if needed. The POSIX installer requires no systemd service. Package availability depends on your distribution release and CPU. The release includes the built dashboard. Building from a Git clone or the GitHub-generated source archive with the regular installer also requires [Node.js 24 and npm](https://nodejs.org/en/download).
 
 ### Update and keep your data
 

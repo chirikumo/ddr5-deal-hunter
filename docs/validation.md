@@ -10,7 +10,7 @@ npm --prefix web run build
 python tests/smoke_install.py
 ```
 
-The unit and integration suite covers exact kit selection, retailer parsing, `robots.txt` and HTTP retry handling, mainland France shipping, identity and price history, alert deduplication, notification retries, profiles, favourites, SQLite backups, and authentication. The installer smoke test uses a temporary installation and a test catalogue configuration. It starts the installed launcher, loads the built dashboard, checks the catalogue and administration APIs without a session cookie, and verifies that another hostname and an unsigned settings request are rejected.
+The unit and integration suite covers exact kit selection, retailer parsing, `robots.txt` and HTTP retry handling, mainland France shipping, identity and price history, alert deduplication, notification retries, profiles, favourites, SQLite backups, and authentication. The installer smoke test uses a temporary installation and a test catalogue configuration. It starts the installed launcher, loads the built dashboard, checks the catalogue and administration APIs without a session cookie, and verifies that another hostname and an unsigned settings request are rejected. CI checks the regular installer on Windows, Ubuntu, Alpine and Arch Linux. The Nix job installs the package into a profile, checks the menu file and runs the same smoke test against the Nix launcher.
 
 ## Collection and price checks
 

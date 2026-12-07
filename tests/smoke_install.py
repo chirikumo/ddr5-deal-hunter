@@ -1,5 +1,6 @@
 """Install the release and exercise its real account-free launcher."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -40,21 +41,28 @@ def check_dashboard(base):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--launcher", type=Path, help="Test an already installed native package.")
+    launcher = parser.parse_args().launcher
+    if launcher:
+        launcher = launcher.absolute()
     with TemporaryDirectory(prefix="DDR5 test ") as temp:
         home = Path(temp)
         sources = home / "sources.toml"
         sources.write_text("source = []\n", encoding="utf-8")
         env = os.environ | {"LOCALAPPDATA": temp, "XDG_DATA_HOME": temp, "HUNTER_SOURCES": str(sources)}
-        subprocess.run([sys.executable, "install.py", "--no-shortcut"], cwd=ROOT, env=env, check=True)
         installation = home / "DDR5-Deal-Hunter"
+        if launcher is None:
+            installer = [sys.executable, "install.py"] if os.name == "nt" else ["sh", "install-linux.sh"]
+            subprocess.run([*installer, "--no-shortcut"], cwd=ROOT, env=env, check=True)
+            launcher = installation / ("Start DDR5 Deal Hunter.cmd" if os.name == "nt" else "start-ddr5-deal-hunter")
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         if os.name == "nt":
-            launcher = installation / "Start DDR5 Deal Hunter.cmd"
             command = f'cmd.exe /d /c call "{launcher}" --no-browser --port {port}'
         else:
-            command = [str(installation / "start-ddr5-deal-hunter"), "--no-browser", "--port", str(port)]
+            command = [str(launcher), "--no-browser", "--port", str(port)]
         with subprocess.Popen(command, cwd=home, env=env, stdin=subprocess.DEVNULL) as server:
             try:
                 base = f"http://127.0.0.1:{port}/"
@@ -62,6 +70,7 @@ def main():
                 while time.monotonic() < deadline:
                     try:
                         check_dashboard(base)
+                        assert (installation / "data/hunter.sqlite3").is_file()
                         print("The installed dashboard and administration work without an account.")
                         break
                     except urllib.error.URLError as error:

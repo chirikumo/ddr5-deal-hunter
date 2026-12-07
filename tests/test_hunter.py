@@ -1,5 +1,6 @@
 import asyncio
 import gzip
+import json
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -7,7 +8,6 @@ import sqlite3
 
 from fastapi.testclient import TestClient
 import httpx
-from pydantic import ValidationError
 import pytest
 from sqlalchemy import select
 
@@ -20,7 +20,6 @@ from hunter.db import DAY, Listing, Message, Product, SourceState, backup_databa
 from hunter.profiles import Preferences, cas_ns
 from hunter.service import Service, boot
 from hunter.settings import Settings, Source
-from hunter.web_offers import MAX_AGE, WebResults, publish
 from hunter.sources.feeds import Batch, FeedError, download, parse
 from hunter.sources.normalize import cents, gtin, normalize
 
@@ -199,10 +198,15 @@ def test_alert_dedup_lower_price_and_delivery_retry(settings, row, monkeypatch, 
     if channel == "email":
         monkeypatch.setattr("hunter.service.send", lambda _cfg, mail, message_id: deliver((mail.id, message_id)))
     else:
-        def notify(command, **_kwargs):
-            assert command[0] == "notify-send"
-            assert "89,00 €" in command[-2]
-            assert "Total livré" in command[-1]
+        def notify(command, **kwargs):
+            if command[0] == "powershell.exe":
+                message = json.loads(kwargs["input"])
+                assert "89,00 €" in message["title"]
+                assert "Total livré" in message["body"]
+            else:
+                assert command[0] == "notify-send"
+                assert "89,00 €" in command[-2]
+                assert "Total livré" in command[-1]
             deliver(command)
         monkeypatch.setattr("hunter.desktop.subprocess.run", notify)
 
@@ -258,34 +262,27 @@ def test_scheduler_304_cache_and_failure(settings, row, monkeypatch):
     engine.dispose()
 
 
-def test_web_offer_snapshot_visibility_and_expiry(settings, monkeypatch):
-    offer = {
-        "name": "Kit de test DDR5 2 × 16 Go", "reference": "TEST-32", "merchant": "Marketplace de test",
-        "seller": "Vendeur de test", "url": "https://shop.example.test/ram",
-        "generation": "DDR5", "form": "UDIMM", "modules": 2, "per_module": 16,
-        "condition": "new", "stock": "in_stock", "destination": "FR", "price": 45900, "shipping": 990,
-    }
-    results = WebResults(offers=[offer, offer | {"price": 48000}])
-    with pytest.raises(ValidationError):
-        WebResults(max_total=45000, offers=[offer])
-    for bad in (offer | {"modules": 1}, offer | {"url": "http://shop.example.test/ram"}):
-        with pytest.raises(ValidationError):
-            WebResults(offers=[bad])
-
+def test_web_offers_follow_local_collection_and_expiry(settings, row, monkeypatch):
     stamp = now()
-    monkeypatch.setattr("hunter.web_offers.now", lambda: stamp)
+    monkeypatch.setattr("hunter.api.now", lambda: stamp)
     app = create_app(settings)
     with TestClient(app) as client:
         assert client.get("/api/web-offers").status_code == 401
         assert client.post("/api/login", json={"username": "admin", "password": "fixture-only password"},
                            headers={"X-DDR5-Request": "1"}).status_code == 200
         assert client.get("/api/web-offers").json() == {"offers": [], "checked_at": None, "max_total": None}
-        assert publish(settings.data, results) == 1
+        source = settings.sources["boutique_a"]
+        confirmed = normalize(row, source)
+        estimated = normalize(row | {"id": "estimated", "shipping_estimated": True, "price": "90.00"}, source)
+        with app.state.session.begin() as db:
+            ingest(db, source, Batch([confirmed, estimated], None, None), stamp, local_day(stamp, settings.timezone))
+            db.get(SourceState, source.id).success_at = stamp
         response = client.get("/api/web-offers").json()
         assert response["checked_at"] == stamp
         assert response["max_total"] is None
-        assert response["offers"][0]["total"] == 46890
-        monkeypatch.setattr("hunter.api.now", lambda: stamp + MAX_AGE)
+        offer, = response["offers"]
+        assert offer["total"] == 9999 and offer["reference"] == row["mpn"]
+        monkeypatch.setattr("hunter.api.now", lambda: stamp + source.interval * 2 + 181)
         assert client.get("/api/web-offers").json()["offers"] == []
 
 

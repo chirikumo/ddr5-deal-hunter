@@ -1,96 +1,81 @@
-# Sources marchandes
+# Retailer coverage
 
-Étude au 6 décembre 2026. Huit marchands sont intégrés via leurs pages publiques. Onze entrées de la liste de départ restent documentées avec la raison de leur indisponibilité pour cet usage.
+DDR5 Deal Hunter checks eleven retailers through public product pages. Sources have their own collection interval and status in **Administration**. Offers must prove that the product is a desktop DDR5 kit with two 16 GB modules. The bot reads prices in euros and targets delivery to mainland France.
 
-## Relevé public
+## Public collection
 
-| Marchand | Couverture et comparaison |
+| Retailer | Evidence used for collection and comparison |
 | --- | --- |
-| Alternate France | Fiches publiques. Port France estimé par le barème du colis standard s’il manque sur la fiche. [Catalogue](https://www.alternate.fr/Subtabber-WAVE/M%C3%A9moire-vive/DDR5-RAM) · [Livraison](https://www.alternate.fr/AIDE/Options-de-commande) |
-| Cybertek | Fiches publiques. Le tarif de la fiche est retenu s’il vise la France. [Catalogue](https://www.cybertek.fr/memoire-pc-2/ddr5) · [Livraison](https://www.cybertek.fr/livraison) |
-| Grosbill | Fiches publiques. Le tarif de la fiche est retenu s’il vise la France. [Catalogue](https://www.grosbill.com/memoire-pc-2/ddr5) · [Livraison](https://www.grosbill.com/conditions-de-livraison) |
-| LDLC | Fiches publiques. Les frais de port dépendent du panier. Le cache marchand est signalé. [Catalogue](https://www.ldlc.com/informatique/pieces-informatique/memoire-pc/c4703/%2Bfv133-20073.html) · [Frais de port](https://www.ldlc.com/aide/21-frais-de-port/) |
-| Materiel.net | Fiches publiques. Le prix récent de l’offre directe peut être repris du catalogue. Le stock provenant d’une fiche ancienne reste non confirmé. [Catalogue](https://www.materiel.net/memoire/l442/%2Bfv133-20073/) |
-| Top Achat | Fiches publiques de la rubrique DDR5 de bureau. Frais de port selon panier et mode de livraison. [Catalogue](https://www.topachat.com/pages/produits_cat_est_micro_puis_rubrique_est_wme_ddr5.html) · [Livraison](https://www.topachat.com/p/assistance/avant-ma-commande/livraison) |
-| Rue du Commerce | Prix de l’offre principale. Le vendeur tiers est indiqué et son port peut dépendre du panier. [Catalogue](https://www.rueducommerce.fr/r/70161/ram-pc/%2Bfv133-20073/) |
-| Caseking | Prix public allemand. Livraison en France proposée, avec frais au poids. La TVA France finale reste à confirmer et le prix allemand n’entre pas dans le classement livré France. [Catalogue](https://www.caseking.de/pc-komponenten/arbeitsspeicher/ddr5) · [Tarifs de livraison](https://www.caseking.de/cp/versandkosten/cp_000014.html) |
+| Alternate France | Public product pages. When a product page omits shipping, the bot can estimate it from the standard parcel tariff. [Catalogue](https://www.alternate.fr/Subtabber-WAVE/M%C3%A9moire-vive/DDR5-RAM) · [Shipping](https://www.alternate.fr/AIDE/Options-de-commande) |
+| Caseking | Public German prices. Final French VAT must be confirmed at checkout. These prices remain outside delivered-France rankings. [Catalogue](https://www.caseking.de/pc-komponenten/arbeitsspeicher/ddr5) · [Shipping](https://www.caseking.de/cp/versandkosten/cp_000014.html) |
+| Cybertek | The shipping quote is used when the product page specifies France. [Catalogue](https://www.cybertek.fr/memoire-pc-2/ddr5) |
+| Fnac | The primary offer, seller and available standard shipping quote come from the public product page. [Catalogue](https://www.fnac.com/informatique/ram-ddr5-32gb/q) |
+| Grosbill | The shipping quote is used when the product page specifies France. [Catalogue](https://www.grosbill.com/memoire-pc-2/ddr5) |
+| Instinct Gaming | Shipping for France comes from the product page's delivery data. [Catalogue](https://www.instinctgaming.gg/memoire-pc) |
+| LDLC | Recent category data can confirm a direct price. The product page's cache age and unconfirmed stock are shown in the catalogue. [Catalogue](https://www.ldlc.com/informatique/pieces-informatique/memoire-pc/c4703/%2Bfv133-20073.html) |
+| Materiel.net | Recent category data can confirm a direct price. Stock from an older product page remains unconfirmed. [Catalogue](https://www.materiel.net/memoire/l442/%2Bfv133-20073/) |
+| Microconcept | The shipping quote is used when the product page provides a rate for France. [Catalogue](https://microconcept.com/portables/pieces/memoire.html) |
+| Rue du Commerce | The product page reports the primary offer and seller. Shipping varies by seller. [Catalogue](https://www.rueducommerce.fr/r/70161/ram-pc/%2Bfv133-20073/) |
+| Top Achat | Public desktop DDR5 category. Shipping depends on the checkout options. [Catalogue](https://www.topachat.com/pages/produits_cat_est_micro_puis_rubrique_est_wme_ddr5.html) |
 
-Le bot parcourt les premières pages de catégories et visite jusqu’à seize fiches par marchand et par cycle. Une rotation persistante couvre les candidats après les premières positions. **Administration** indique le nombre de candidats et de fiches contrôlées. La collecte est horaire par défaut. Le catalogue ne considère une offre récente que durant deux intervalles après sa dernière vérification. La rotation peut donc laisser une référence temporairement sans offre récente.
+The bot checks the first category pages and visits up to sixteen product pages per retailer per cycle. It rotates to additional products on subsequent cycles. Prices from successful checks remain current for about two collection intervals. Requests are spaced by at least two seconds per site or the stricter `robots.txt` delay. The bot respects refusals and `Retry-After`.
 
-Les requêtes sont espacées d’au moins deux secondes par site, sous réserve d’une limite plus stricte dans `robots.txt`. Un refus d’accès ou une limitation déclenche un report. Le bot lit les prix en euros et vérifie la composition 2 × 16 Go ainsi que le format de bureau. Un stock provenant d’une fiche en cache depuis plus d’une heure est marqué non confirmé et exclu des alertes. Pour LDLC et Materiel.net, le prix d’une vente directe peut être relevé dans un catalogue de moins d’une heure et la fiche en cache sert alors à identifier le kit. Dans ce cas, les frais de port de la fiche sont écartés lorsqu’elle a plus d’une heure. En l’absence de ce relevé récent, une fiche en cache depuis plus de 36 heures est écartée. Les prix hors port restent visibles dans le catalogue et exclus des comparaisons livrées. Le panier détermine le montant final.
+A product-page cache older than an hour cannot confirm stock. LDLC and Materiel.net direct prices may use a category page up to one hour old when the product page confirms the kit's identity. Shipping from an older product page is discarded in that case. Product pages cached for more than 36 hours require a recent category price. Checkout establishes the final total.
 
-## Autres sources demandées
+## Other sources
 
-| Source demandée | État du canal public |
+| Source | Current access |
 | --- | --- |
-| PcComponentes France | Une fiche publique a répondu HTTP 403 au collecteur. Le catalogue Awin passe par un compte partenaire. [FAQ PcComponentes](https://help.pccomponentes.fr/hc/fr/articles/21239066648221-FAQ-Programme-d-affiliation) |
-| Cdiscount | Les pages ont renvoyé un contrôle anti-robots au collecteur, sans données d’offre utilisables. Octopia est l’interface des vendeurs. [API marketplace](https://marketplace.cdiscount.com/api/) |
-| Proshop | Le site allemand annonce des livraisons à des adresses en Allemagne. Les autres boutiques Proshop livrent dans le pays de chacune. [Service client Proshop](https://www.proshop.de/customer-service-center.htm) |
-| Memory PC | Les pages examinées présentent des PC configurés et des kits assemblés. Il reste à identifier un catalogue public de barrettes vendues séparément. [FAQ Memory PC](https://www.memorypc.fr/foire-aux-questions) |
-| Amazon France, Allemagne, Espagne et Italie | Les conditions publiques Amazon soumettent les alertes et le suivi de prix à un accord et imposent des limites d’usage des données. [Marchés Creators API](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/locale-reference) · [Conditions Amazon Partenaires](https://partenaires.amazon.fr/help/operating/policies) |
-| idealo | Les conditions générales (§ 10.2) interdisent la consultation automatisée. Le comparateur propose ses propres alertes sur des produits sélectionnés, avec un prix cible. [Conditions idealo](https://www.idealo.fr/legal/mentions-legales-conditions-generales) · [Guide des alertes](https://www.idealo.fr/mag/e-commerce/creer-alerte-prix-acheter-prix-ideal) |
-| PCPartPicker France | L’accès automatisé à la version française a reçu un HTTP 403. Les règles robots françaises excluent certains agents et chemins, dont `/api/` et `/search/`. Le tableau de bord propose un lien pour consulter les mémoires manuellement. [Règles robots](https://fr.pcpartpicker.com/robots.txt) · [Mémoires](https://fr.pcpartpicker.com/products/memory/) |
-| Dealabs | La recherche est exclue par les règles robots. Une publication communautaire reste une piste dont le prix, le stock et le port doivent être confirmés chez le vendeur. [Règles robots](https://www.dealabs.com/robots.txt) · [Fonctionnement Dealabs](https://help.dealabs.com/help/comment-fonctionne-dealabs) |
-| Geizhals | Le comparateur allemand indique que les frais des autres pays doivent être vérifiés chez le vendeur. Les chemins de redirection vers les marchands sont exclus des robots. Aucune intégration de prix France comparable n’a été validée. [Prix et frais Geizhals](https://geizhals.de/?deals=1) · [Règles robots](https://geizhals.de/robots.txt) |
+| Amazon France, Germany, Spain and Italy | Automated price history and alerts require compatible permissions and data terms. [Creators API marketplaces](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/locale-reference) · [Amazon partner terms](https://partenaires.amazon.fr/help/operating/policies) |
+| Cdiscount | Public requests returned a bot check. Octopia provides a seller interface. [Marketplace API](https://marketplace.cdiscount.com/api/) |
+| idealo | The public terms limit automated access. idealo provides product alerts for manual use. [Terms](https://www.idealo.fr/legal/mentions-legales-conditions-generales) · [Alert guide](https://www.idealo.fr/mag/e-commerce/creer-alerte-prix-acheter-prix-ideal) |
+| PCPartPicker France | Automated requests received HTTP 403. The administration page links to the catalogue for manual comparison. [Robots rules](https://fr.pcpartpicker.com/robots.txt) · [Memory listings](https://fr.pcpartpicker.com/products/memory/) |
+| PcComponentes France | A public product request returned HTTP 403. Its Awin catalogue requires partner access. [Affiliate programme](https://help.pccomponentes.fr/hc/fr/articles/21239066648221-FAQ-Programme-d-affiliation) |
+| Proshop | The German shop lists delivery within Germany. [Customer service](https://www.proshop.de/customer-service-center.htm) |
+| Memory PC | The public listings examined focused on configured PCs. [FAQ](https://www.memorypc.fr/foire-aux-questions) |
+| Dealabs | The public robots rules exclude its search paths. [Robots rules](https://www.dealabs.com/robots.txt) |
+| Geizhals | Retailers quote shipping to France individually and the robots rules exclude retailer redirect paths. [Shipping information](https://geizhals.de/?deals=1) · [Robots rules](https://geizhals.de/robots.txt) |
 
-Les formats de flux CSV, Awin et Google XML restent disponibles pour un utilisateur qui dispose déjà d’un accès compatible avec l’historique des prix et les alertes.
+## Configure a compatible merchant feed
 
-## CSV canonique
+The optional CSV, Awin and Google Shopping XML adapters support feeds whose data terms allow price history and alerts. Put `FEED_<ID>_URL` in a private `.env` and set `FEED_<ID>_TOKEN` when the endpoint uses bearer authentication. The URL must use HTTPS. Use the `HUNTER_SOURCES` environment variable to load your own `sources.toml` from a path outside the installation directory.
 
-Le flux est lu via HTTPS, en UTF-8, avec ou sans BOM ou compression gzip. CSV à virgule, point-virgule, tabulation ou barre verticale. Les quatre colonnes minimales sont `id,title,price,url`. Le titre et/ou les champs techniques doivent établir la génération DDR5, le format de bureau et le nombre/capacité des modules. Les liens produit et image utilisent HTTPS.
+The canonical CSV accepts UTF-8, optional gzip compression, and comma, semicolon, tab or pipe delimiters. Its minimum columns are `id`, `title`, `price` and `url`. The title and specifications must prove DDR5, a desktop DIMM format and the exact module count and capacity.
 
-| Champs | Signification |
+| CSV fields | Meaning |
 | --- | --- |
-| `id,title,url,price,image,brand,category` | Identifiant stable de l’offre, intitulé, lien direct, prix hors port, image, marque, catégorie technique |
-| `generation,form,capacity,modules,per_module` | DDR5, UDIMM/DIMM/CUDIMM, capacité totale, nombre de modules, Go par module |
-| `mpn,gtin` | Référence constructeur et GTIN avec chiffre de contrôle |
-| `speed,cl,expo,xmp,rgb,color,height,voltage` | MT/s, CAS, booléens explicites pour EXPO, XMP 3.0 et RGB, couleur, hauteur mm, tension V |
-| `currency,destination_fr,vat_fr_included,shipping_fr` | EUR, livraison métropolitaine confirmée, TVA France incluse, port standard France TTC (zéro si gratuit) |
-| `condition,stock,seller,seller_score,warranty` | État, disponibilité, vendeur, score fiable 0–100, garantie en mois |
-| `reference,coupon,flash,promo_end` | Prix de référence, code promotionnel, indicateur de vente flash, échéance ISO 8601 avec fuseau |
+| `id,title,url,price,image,brand,category` | Stable offer ID, name, HTTPS links, item price, brand and category. |
+| `generation,form,capacity,modules,per_module` | DDR5, DIMM or CUDIMM, total capacity in GB, module count and GB per module. |
+| `mpn,gtin` | Manufacturer reference and checked GTIN. |
+| `speed,cl,expo,xmp,rgb,color,height,voltage` | Transfer rate, CAS latency, feature flags, colour, height and voltage. |
+| `currency,destination_fr,vat_fr_included,shipping_fr` | EUR, verified mainland France delivery, French VAT and French shipping. Zero means verified free delivery. |
+| `condition,stock,seller,seller_score,warranty` | New, refurbished or used condition, stock, seller, evidence-based score from 0 to 100 and warranty in months. |
+| `reference,coupon,flash,promo_end` | Reference price, coupon, flash sale and ISO 8601 expiry with time zone. |
 
-Les booléens acceptent `true/false`, `yes/no`, `oui/non` ou `1/0`. Une livraison France non confirmée exclut la ligne. L’absence de mention RGB ou EXPO laisse la valeur inconnue. Les états d’offre canoniques sont `new`, `refurbished`, `used`. Le stock immédiat repose sur un champ explicite et un flux déclaré `stock_authoritative`. Le flux peut fournir une colonne de mise à jour par offre en ISO 8601 horodaté, à indiquer dans `date_field`. Les fiches trop anciennes sont ignorées selon `max_feed_age_hours`.
-
-Configurez `direct_sales = true` uniquement pour un flux réservé aux ventes propres du marchand. Ces ventes reçoivent un score de fiabilité de 95/100. Pour un vendeur identifié, fournissez `seller_score` lorsqu’il provient d’une évaluation fiable, ou déclarez les vendeurs connus dans `seller_scores`. Un vendeur inconnu ne satisfait pas le seuil par défaut de 80/100. Les historiques comparables utilisent ce seuil fixe.
-
-Le format Google Shopping XML accepte les offres RSS/Atom, les zones de livraison nationales explicites `FR` et les promotions datées. Fournissez également la TVA France et les autres attestations spécifiques au flux. Le format Google JSON de l’API Awin n’est pas pris en charge.
-
-## Exemple de configuration d’un partenaire
-
-Exemple de structure uniquement. Les noms de colonnes ci-dessous sont fictifs et devront correspondre aux véritables garanties du flux de l’éditeur.
+An immediate-stock claim requires an explicit stock field and a source configured as `stock_authoritative`. A dated feed can set `date_field` and `max_feed_age_hours`. Set `direct_sales = true` for the retailer's own sales. For a marketplace, identify each seller and supply a reliable `seller_score` or a verified `seller_scores` configuration. The default comparison threshold is 80. The Google adapter reads RSS or Atom XML and can parse explicitly national `FR` shipping zones and dated promotions.
 
 ```toml
 [[source]]
-id = "ma_source"
-name = "Ma source"
+id = "example_shop"
+name = "Example Shop"
 adapter = "csv"
-interval = 3600
+interval = 1800
 destination_fr = true
 vat_fr_included = true
 direct_sales = true
 stock_authoritative = true
 currency = "EUR"
 full_feed = true
-date_field = "updated_iso"
+date_field = "updated_at"
 max_feed_age_hours = 48
 
 [source.columns]
 id = "catalog_id"
-title = "libelle"
+title = "product_name"
 url = "product_https"
-price = "prix_ttc_fr"
-shipping_fr = "port_fr_metropole"
-form = "format_ram"
-stock = "availability"
-condition = "etat"
-mpn = "ref_fabricant"
+price = "price_with_french_vat"
+shipping_fr = "mainland_france_shipping"
+form = "memory_form"
+mpn = "maker_reference"
 gtin = "ean13"
 ```
-
-Ajoutez `FEED_MA_SOURCE_URL` à `.env`. Pour un jeton Bearer, utilisez `FEED_MA_SOURCE_TOKEN`. Les URL de flux et les jetons ne figurent pas dans l’interface ni dans les journaux d’erreur. Quand l’accès dépend d’une clé dans l’URL, conservez celle-ci dans `.env`. Changez `adapter` pour `awin` ou `google` selon le format. La table `source.columns` prime sur le mappage Awin intégré. Ne mappez `delivery_cost` sur `shipping_fr` que si l’annonceur confirme la destination, le montant TTC et l’absence de majoration non communiquée.
-
-Utilisez `full_feed = true` uniquement pour un catalogue complet, afin que l’absence d’une référence retire l’offre active. Un flux partiel expire les offres non actualisées à l’échéance de fraîcheur. Le planificateur réutilise ETag et Last-Modified, effectue au plus un téléchargement simultané par hôte, applique un délai progressif et respecte Retry-After. Les redirections HTTP ne sont pas suivies. Fournissez l’URL HTTPS finale indiquée par le partenaire.
-
-Pour un nouveau format, ajoutez un adaptateur qui produit les champs canoniques puis passe chaque ligne à `normalize()`. Le stockage, le score, les profils et les alertes restent partagés. Les tests d’intégration de flux peuvent utiliser `httpx.MockTransport` et un domaine `.example.test`.
-
-Documentation Awin de référence. [Créer un flux](https://help.awin.com/developers/docs/downloading-feeds-using-create-a-feed) · [Lister les flux accessibles](https://help.awin.com/developers/docs/downloading-a-list-of-your-product-feeds) · [Colonnes Awin](https://help.awin.com/developers/docs/hosting-feeds).

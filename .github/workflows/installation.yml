@@ -33,3 +33,18 @@ jobs:
       - name: Check the installer on Alpine Linux
         if: runner.os == 'Linux'
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo python:3.13-alpine python tests/smoke_install.py
+      - name: Check the installer on Arch Linux
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo archlinux/archlinux:base bash -ec '
+            pacman -Syu --noconfirm --needed python python-pip ca-certificates
+            python tests/smoke_install.py
+          '
+      - name: Check the NixOS package and profile installation
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -e NIX_CONFIG='sandbox = false' -v "$PWD:/repo:ro" -w /repo nixos/nix:latest sh -ec '
+            nix-env --install --file ./default.nix
+            test -f "$HOME/.nix-profile/share/applications/ddr5-deal-hunter.desktop"
+            nix-shell -I nixpkgs=channel:nixos-26.11 -p python3 --run '\''python tests/smoke_install.py --launcher "$HOME/.nix-profile/bin/ddr5-deal-hunter"'\''
+          '

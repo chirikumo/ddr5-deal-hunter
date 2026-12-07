@@ -13,25 +13,26 @@ import urllib.request
 
 
 ROOT = Path(__file__).resolve().parents[1]
+HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def check_dashboard(base):
-    with urllib.request.urlopen(base, timeout=2) as response:
+    with HTTP.open(base, timeout=2) as response:
         assert response.status == 200 and '<div id="root"></div>' in response.read().decode()
     for path in ("session", "catalog", "admin", "web-offers"):
-        with urllib.request.urlopen(f"{base}api/{path}", timeout=2) as response:
+        with HTTP.open(f"{base}api/{path}", timeout=2) as response:
             data = json.load(response)
             assert not response.headers.get("Set-Cookie")
         if path == "session":
             assert data["auth_required"] is False
     try:
-        urllib.request.urlopen(urllib.request.Request(base + "api/admin", headers={"Host": "external.invalid"}), timeout=2)
+        HTTP.open(urllib.request.Request(base + "api/admin", headers={"Host": "external.invalid"}), timeout=2)
     except urllib.error.HTTPError as error:
         assert error.code == 403
     else:
         raise AssertionError("A request with an external host was accepted")
     try:
-        urllib.request.urlopen(urllib.request.Request(base + "api/profiles", data=b"{}", method="POST"), timeout=2)
+        HTTP.open(urllib.request.Request(base + "api/profiles", data=b"{}", method="POST"), timeout=2)
     except urllib.error.HTTPError as error:
         assert error.code == 403
     else:
@@ -50,10 +51,11 @@ def main():
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         if os.name == "nt":
-            command = f'cmd.exe /d /c call "Start DDR5 Deal Hunter.cmd" --no-browser --port {port}'
+            launcher = installation / "Start DDR5 Deal Hunter.cmd"
+            command = f'cmd.exe /d /c call "{launcher}" --no-browser --port {port}'
         else:
             command = [str(installation / "start-ddr5-deal-hunter"), "--no-browser", "--port", str(port)]
-        with subprocess.Popen(command, cwd=installation, env=env) as server:
+        with subprocess.Popen(command, cwd=home, env=env, stdin=subprocess.DEVNULL) as server:
             try:
                 base = f"http://127.0.0.1:{port}/"
                 deadline = time.monotonic() + 30

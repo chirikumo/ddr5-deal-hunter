@@ -41,9 +41,12 @@ def frontend(target):
 def install_launcher(home):
     if os.name == "nt":
         launcher = home / "Start DDR5 Deal Hunter.cmd"
-        text = ('@echo off\ncd /d "%~dp0app"\n'
-                '"%~dp0.venv\\Scripts\\python.exe" -m hunter.local --data-dir "%~dp0data" --config "%~dp0.env" %*\n'
-                'if errorlevel 1 (\n pause\n exit /b 1\n)\n')
+        text = ('@echo off\nsetlocal\nset "DDR5_HOME=%~dp0"\n'
+                'cd /d "%DDR5_HOME%app" || exit /b 1\n'
+                '"%DDR5_HOME%.venv\\Scripts\\python.exe" -m hunter.local --data-dir "%DDR5_HOME%data" --config "%DDR5_HOME%.env" %*\n'
+                'set "DDR5_EXIT=%ERRORLEVEL%"\n'
+                'if not "%DDR5_EXIT%"=="0" if "%~1"=="" pause\n'
+                'exit /b %DDR5_EXIT%\n')
         launcher.write_text(text, encoding="ascii", newline="\r\n")
     else:
         launcher = home / "start-ddr5-deal-hunter"
